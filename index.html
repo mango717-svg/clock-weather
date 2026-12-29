@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="icon" href="data:," />
+<title>時鐘＋天氣</title>
+<style>
+  * { -webkit-box-sizing: border-box; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; padding: 0; overflow: hidden;
+    background: #0a101d; color: #eef2f8;
+    font-family: "PingFang TC", "Heiti TC", Helvetica, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+  }
+  body.night { background: #000000; }
+  #wrap {
+    height: 100%; padding: 34px 40px 0 40px;
+    -webkit-transition: opacity 2s ease; transition: opacity 2s ease;
+  }
+  body.night #wrap { opacity: 0.45; }
+
+  /* ---- 左：時鐘 ---- */
+  #left { float: left; width: 57%; padding-top: 56px; }
+  #date { font-size: 34px; color: #9db2cc; letter-spacing: 2px; margin: 0 0 6px 6px; }
+  #clock { font-size: 196px; line-height: 1.02; font-weight: 200; letter-spacing: 2px; white-space: nowrap; }
+  #seconds { font-size: 58px; color: #7e93b3; font-weight: 200; margin-left: 10px; }
+  #cityName { font-size: 30px; color: #ffd479; margin: 14px 0 0 6px; letter-spacing: 4px; }
+
+  /* ---- 右：天氣 ---- */
+  #right {
+    float: right; width: 41%; margin-top: 34px; padding: 26px 30px 22px 30px;
+    border: 1px solid #22314d; border-radius: 18px; background: #0e1626;
+  }
+  #condRow { white-space: nowrap; }
+  #condIcon { font-size: 64px; line-height: 1; color: #ffd479; vertical-align: middle; }
+  #condText { font-size: 40px; vertical-align: middle; margin-left: 14px; letter-spacing: 2px; }
+  #temp { font-size: 118px; line-height: 1.08; font-weight: 200; white-space: nowrap; }
+  #tempUnit { font-size: 52px; color: #9db2cc; }
+  #hiLo { font-size: 32px; color: #c7d4e8; margin: 2px 0 18px 4px; white-space: nowrap; }
+  #hiLo .hi { color: #ffb37e; }
+  #hiLo .lo { color: #8ec5ff; }
+  table#detail { width: 100%; border-collapse: collapse; }
+  table#detail td { padding: 9px 0; font-size: 27px; border-top: 1px solid #1b2942; white-space: nowrap; }
+  table#detail td.k { color: #8fa5c2; width: 34%; }
+  table#detail td.v { text-align: right; }
+  #tomorrow { font-size: 26px; color: #9db2cc; margin-top: 16px; white-space: nowrap; }
+  #status { font-size: 19px; color: #647b99; margin-top: 10px; cursor: pointer; min-height: 26px; }
+
+  .clear { clear: both; }
+
+  /* ---- 底：城市切換 ---- */
+  #cities { position: absolute; left: 0; right: 0; bottom: 44px; text-align: center; padding: 0 16px; }
+  #cities button {
+    display: inline-block; margin: 5px 6px; padding: 14px 0; width: 150px;
+    font-size: 26px; font-family: inherit; color: #b9c9df;
+    background: #121e33; border: 1px solid #26395c; border-radius: 12px;
+    cursor: pointer; -webkit-appearance: none; appearance: none;
+  }
+  #cities button.on { background: #ffd479; border-color: #ffd479; color: #1a1405; font-weight: bold; }
+  #hint {
+    position: absolute; left: 0; right: 0; bottom: 12px; text-align: center;
+    font-size: 16px; color: #4d607c; padding: 0 16px;
+  }
+
+  /* ---- 直向（768x1024） ---- */
+  @media (orientation: portrait) {
+    #wrap { padding: 30px 34px 0 34px; }
+    #left { float: none; width: 100%; padding-top: 6px; text-align: center; }
+    #date { font-size: 32px; margin-left: 0; }
+    #clock { font-size: 168px; }
+    #seconds { font-size: 50px; }
+    #cityName { margin-left: 0; }
+    #right { float: none; width: 100%; margin-top: 26px; text-align: center; }
+    #hiLo { margin-left: 0; }
+    table#detail td.v { text-align: right; }
+    #cities { bottom: 48px; }
+    #cities button { width: 170px; padding: 16px 0; font-size: 27px; }
+  }
+
+  /* ---- 小螢幕（手機預覽） ---- */
+  @media (max-width: 560px) {
+    #wrap { padding: 18px 16px 0 16px; overflow-y: auto; }
+    body { overflow-y: auto; }
+    #left { float: none; width: 100%; padding-top: 0; text-align: center; }
+    #date { font-size: 22px; margin-left: 0; }
+    #clock { font-size: 92px; }
+    #seconds { font-size: 32px; }
+    #cityName { font-size: 22px; margin-left: 0; }
+    #right { float: none; width: 100%; margin-top: 18px; padding: 18px; text-align: center; }
+    #condIcon { font-size: 44px; }
+    #condText { font-size: 30px; }
+    #temp { font-size: 84px; }
+    #tempUnit { font-size: 38px; }
+    #hiLo { font-size: 24px; margin-left: 0; }
+    table#detail td { font-size: 21px; }
+    #tomorrow { font-size: 20px; white-space: normal; }
+    #cities { position: static; margin-top: 18px; padding-bottom: 8px; }
+    #cities button { width: 130px; font-size: 22px; padding: 12px 0; }
+    #hint { position: static; padding-bottom: 22px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="left">
+    <p id="date">—</p>
+    <div id="clock"><span id="hm">--:--</span><span id="seconds">--</span></div>
+    <p id="cityName">員林</p>
+  </div>
+
+  <div id="right">
+    <div id="condRow"><span id="condIcon">…</span><span id="condText">天氣載入中</span></div>
+    <div id="temp"><span id="tempVal">--</span><span id="tempUnit">°C</span></div>
+    <div id="hiLo">最高 <span class="hi" id="hiVal">--°</span>　最低 <span class="lo" id="loVal">--°</span></div>
+    <table id="detail">
+      <tr><td class="k">濕度</td><td class="v" id="humVal">--%</td></tr>
+      <tr><td class="k">風速</td><td class="v" id="windVal">-- km/h</td></tr>
+      <tr><td class="k">降雨機率</td><td class="v" id="rainVal">--%</td></tr>
+    </table>
+    <div id="tomorrow">明日 —</div>
+    <div id="status">天氣更新中…</div>
+  </div>
+
+  <div class="clear"></div>
+</div>
+
+<div id="cities"></div>
+<div id="hint">插電使用 · 設定 → 一般 → 自動鎖定 → 永不 · Safari 分享 → 加入主畫面可全螢幕</div>
+
+<script>
+/* ES5 only: 相容 iPad mini 一代 / iOS 9 Safari */
+var CITIES = [
+  { name: "員林", lat: 23.960, lon: 120.572, tz: "Asia%2FTaipei", offset: 8 },
+  { name: "東京", lat: 35.676, lon: 139.650, tz: "Asia%2FTokyo", offset: 9 }
+];
+var WEEK = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+var cityIdx = 0; /* 預設員林 */
+var weatherTimer = null;
+var lastMinute = -1;
+
+function el(id) { return document.getElementById(id); }
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function round1(n) { return Math.round(n * 10) / 10; }
+
+/* ---------- 時鐘（依所選城市當地時間；員林 UTC+8、東京 UTC+9，皆無日光節約） ---------- */
+function cityNow() {
+  var now = new Date();
+  var utc = now.getTime() + now.getTimezoneOffset() * 60000;
+  return new Date(utc + CITIES[cityIdx].offset * 3600000);
+}
+function tick() {
+  var now = cityNow();
+  var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+  el("hm").innerHTML = pad(h) + ":" + pad(m);
+  el("seconds").innerHTML = pad(s);
+  el("date").innerHTML = now.getFullYear() + " 年 " + (now.getMonth() + 1) + " 月 " +
+    now.getDate() + " 日　" + WEEK[now.getDay()];
+  /* 23:00–06:00 自動變暗 */
+  if (h >= 23 || h < 6) { document.body.className = "night"; }
+  else { document.body.className = ""; }
+  /* 每分鐘微移幾像素，減少舊螢幕烙印 */
+  if (m !== lastMinute) {
+    lastMinute = m;
+    var dx = (m % 5) * 2, dy = (m % 3) * 2;
+    el("wrap").style.marginLeft = dx + "px";
+    el("wrap").style.marginTop = dy + "px";
+  }
+}
+
+/* ---------- 天氣狀況文字 ---------- */
+function condInfo(code, isDay) {
+  if (code === 0)  return { t: "晴天", i: isDay ? "☀" : "☾" };
+  if (code === 1)  return { t: "大致晴朗", i: isDay ? "☀" : "☾" };
+  if (code === 2)  return { t: "多雲時晴", i: "⛅" };
+  if (code === 3)  return { t: "陰天", i: "☁" };
+  if (code === 45 || code === 48) return { t: "有霧", i: "☁" };
+  if (code === 51 || code === 53 || code === 55) return { t: "毛毛雨", i: "☂" };
+  if (code === 56 || code === 57) return { t: "凍毛毛雨", i: "☂" };
+  if (code === 61) return { t: "小雨", i: "☂" };
+  if (code === 63) return { t: "中雨", i: "☂" };
+  if (code === 65) return { t: "大雨", i: "☂" };
+  if (code === 66 || code === 67) return { t: "凍雨", i: "☂" };
+  if (code === 71 || code === 73 || code === 75 || code === 77) return { t: "下雪", i: "❄" };
+  if (code === 80 || code === 81 || code === 82) return { t: "陣雨", i: "☂" };
+  if (code === 85 || code === 86) return { t: "陣雪", i: "❄" };
+  if (code === 95) return { t: "雷雨", i: "⚡" };
+  if (code === 96 || code === 99) return { t: "雷雨夾冰雹", i: "⚡" };
+  return { t: "—", i: "☁" };
+}
+
+/* ---------- 天氣抓取（XMLHttpRequest，免金鑰 Open-Meteo） ---------- */
+function scheduleWeather(ms) {
+  if (weatherTimer !== null) { clearTimeout(weatherTimer); }
+  weatherTimer = setTimeout(loadWeather, ms);
+}
+
+function loadWeather() {
+  var c = CITIES[cityIdx];
+  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + c.lat +
+    "&longitude=" + c.lon +
+    "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day" +
+    "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+    "&timezone=" + c.tz + "&forecast_days=2";
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", url, true);
+  xhr.onreadystatechange = function () {
+    if (xhr.readyState !== 4) { return; }
+    if (xhr.status >= 200 && xhr.status < 300) {
+      try {
+        var d = JSON.parse(xhr.responseText);
+        renderWeather(d);
+        var now = cityNow();
+        el("status").innerHTML = "更新於 " + pad(now.getHours()) + ":" + pad(now.getMinutes()) +
+          " · 每 30 分鐘自動更新（點此立即更新）";
+        scheduleWeather(30 * 60 * 1000);
+      } catch (e) { weatherFailed(); }
+    } else { weatherFailed(); }
+  };
+  xhr.onerror = function () { weatherFailed(); };
+  try { xhr.send(); } catch (e) { weatherFailed(); }
+}
+
+function weatherFailed() {
+  if (el("tempVal").innerHTML === "--") {
+    el("condIcon").innerHTML = "☁";
+    el("condText").innerHTML = "天氣暫時無法取得";
+  }
+  el("status").innerHTML = "天氣更新失敗，60 秒後自動重試（點此立即重試）";
+  scheduleWeather(60 * 1000);
+}
+
+function renderWeather(d) {
+  var cur = d.current, daily = d.daily;
+  var info = condInfo(cur.weather_code, cur.is_day);
+  el("condIcon").innerHTML = info.i;
+  el("condText").innerHTML = info.t;
+  el("tempVal").innerHTML = round1(cur.temperature_2m);
+  el("hiVal").innerHTML = Math.round(daily.temperature_2m_max[0]) + "°";
+  el("loVal").innerHTML = Math.round(daily.temperature_2m_min[0]) + "°";
+  el("humVal").innerHTML = cur.relative_humidity_2m + "%";
+  el("windVal").innerHTML = round1(cur.wind_speed_10m) + " km/h";
+  var rain = daily.precipitation_probability_max[0];
+  el("rainVal").innerHTML = (rain === null || rain === undefined ? "--" : rain) + "%";
+  var rain2 = daily.precipitation_probability_max[1];
+  el("tomorrow").innerHTML = "明日 " + Math.round(daily.temperature_2m_min[1]) + "° – " +
+    Math.round(daily.temperature_2m_max[1]) + "° · 降雨機率 " +
+    (rain2 === null || rain2 === undefined ? "--" : rain2) + "%";
+}
+
+/* ---------- 城市切換 ---------- */
+function buildCities() {
+  var box = el("cities");
+  var i, btn;
+  for (i = 0; i < CITIES.length; i++) {
+    btn = document.createElement("button");
+    btn.innerHTML = CITIES[i].name;
+    btn.setAttribute("data-idx", i);
+    btn.onclick = function () { selectCity(parseInt(this.getAttribute("data-idx"), 10)); };
+    box.appendChild(btn);
+  }
+}
+
+function markCity() {
+  var btns = el("cities").getElementsByTagName("button");
+  var i;
+  for (i = 0; i < btns.length; i++) {
+    btns[i].className = (i === cityIdx) ? "on" : "";
+  }
+  el("cityName").innerHTML = CITIES[cityIdx].name;
+}
+
+function selectCity(i) {
+  cityIdx = i;
+  markCity();
+  tick();
+  try { localStorage.setItem("clockCity", CITIES[i].name); } catch (e) {}
+  el("status").innerHTML = "天氣更新中…";
+  loadWeather();
+}
+
+function restoreCity() {
+  var saved = null, i;
+  try { saved = localStorage.getItem("clockCity"); } catch (e) {}
+  if (saved) {
+    for (i = 0; i < CITIES.length; i++) {
+      if (CITIES[i].name === saved) { cityIdx = i; break; }
+    }
+  }
+}
+
+/* ---------- 啟動 ---------- */
+restoreCity();
+buildCities();
+markCity();
+el("status").onclick = function () { loadWeather(); };
+tick();
+setInterval(tick, 1000);
+loadWeather();
+</script>
+</body>
+</html>
