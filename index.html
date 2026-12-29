@@ -67,6 +67,12 @@
     font-size: 16px; color: #4d607c; padding: 0 16px;
   }
 
+  /* ---- 橫向（iPad mini 1024x768）：時鐘＋秒數縮到左側寬度內，不被右邊面板蓋住 ---- */
+  @media (orientation: landscape) and (max-width: 1200px) {
+    #clock { font-size: 15vw; }
+    #seconds { font-size: 4.4vw; }
+  }
+
   /* ---- 直向（768x1024） ---- */
   @media (orientation: portrait) {
     #wrap { padding: 30px 34px 0 34px; }
