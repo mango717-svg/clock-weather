@@ -65,6 +65,12 @@
   /* ---- Spotify 嵌入播放器（秒數下方空間） ---- */
   #spotify { margin: 14px 0 0 6px; width: 96%; }
   #spotify iframe { display: block; width: 100%; height: 80px; border: 0; border-radius: 12px; }
+  #spotifyBtn {
+    display: block; width: 96%; margin: 10px 0 0 6px; padding: 10px 0;
+    font-size: 21px; font-family: inherit; color: #d9f5e3; letter-spacing: 2px;
+    background: rgba(14,43,28,0.85); border: 1px solid rgba(29,185,84,0.65); border-radius: 12px;
+    cursor: pointer; -webkit-appearance: none; appearance: none;
+  }
 
   /* ---- 右：天氣 ---- */
   #right {
@@ -111,6 +117,7 @@
     #secondsRow { font-size: 7.5vw; margin-left: 0; }
     #cityName { margin-left: 0; }
     #spotify { margin: 14px auto 0 auto; width: 88%; }
+    #spotifyBtn { margin: 10px auto 0 auto; width: 88%; }
     #spotify iframe { height: 80px; }
     #right { float: none; width: 100%; margin-top: 20px; text-align: center; }
     #hiLo { margin-left: 0; }
@@ -129,6 +136,7 @@
     #secondsRow { font-size: 11vw; margin-left: 0; }
     #cityName { font-size: 22px; margin-left: 0; }
     #spotify { margin: 12px auto 0 auto; width: 100%; }
+    #spotifyBtn { margin: 10px auto 0 auto; width: 100%; }
     #spotify iframe { height: 80px; }
     #right { float: none; width: 100%; margin-top: 18px; padding: 18px; text-align: center; }
     #condIcon { font-size: 44px; }
@@ -157,6 +165,7 @@
     <div id="secondsRow"><span id="seconds">--</span><span id="secondsUnit">秒</span></div>
     <p id="cityName">員林</p>
     <div id="spotify"><iframe title="Spotify：Smooth Jazz 2000" src="https://open.spotify.com/embed/playlist/37i9dQZF1DX5MImizrZfZg?utm_source=generator&amp;theme=0" width="100%" height="80" frameborder="0" allowfullscreen="allowfullscreen" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
+    <button id="spotifyBtn" type="button">▶ 播放 Smooth Jazz 2000</button>
   </div>
 
   <div id="right">
@@ -492,5 +501,33 @@ setInterval(tick, 1000);
 loadWeather();
 setTimeout(preloadBgs, 5000); /* 背景圖先載好，之後切換不等待 */
 </script>
+
+<script>
+/* Spotify 播放控制：官方 iFrame API；載入失敗時按鈕改開 Spotify App */
+var spotifyController = null;
+window.onSpotifyIframeApiReady = function (IFrameAPI) {
+  var box = document.getElementById("spotify");
+  var holder = document.createElement("div");
+  box.appendChild(holder);
+  IFrameAPI.createController(holder,
+    { uri: "spotify:playlist:37i9dQZF1DX5MImizrZfZg", width: "100%", height: "80" },
+    function (controller) {
+      spotifyController = controller;
+      controller.addListener("ready", function () {
+        var old = box.getElementsByTagName("iframe")[0];
+        if (old && old.parentNode === box) { box.removeChild(old); }
+      });
+      controller.addListener("playback_update", function (e) {
+        var btn = document.getElementById("spotifyBtn");
+        btn.innerHTML = (e && e.data && !e.data.isPaused) ? "❚❚ 暫停" : "▶ 繼續播放";
+      });
+    });
+};
+document.getElementById("spotifyBtn").onclick = function () {
+  if (spotifyController) { spotifyController.togglePlay(); }
+  else { window.location.href = "spotify:playlist:37i9dQZF1DX5MImizrZfZg"; }
+};
+</script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async="async"></script>
 </body>
 </html>
