@@ -65,12 +65,8 @@
   /* ---- Spotify 嵌入播放器（秒數下方空間） ---- */
   #spotify { margin: 14px 0 0 6px; width: 96%; }
   #spotify iframe { display: block; width: 100%; height: 80px; border: 0; border-radius: 12px; }
-  #spotifyHolder {
-    height: 80px; padding: 26px 18px; border-radius: 12px;
-    background: rgba(18,18,18,0.85); color: #e8e8e8; font-size: 20px; letter-spacing: 1px;
-  }
   #spotifyBtn {
-    display: block; width: 96%; margin: 10px 0 0 6px; padding: 10px 0;
+    display: block; width: 96%; margin: 10px 0 0 6px; padding: 10px 0; text-align: center; text-decoration: none;
     font-size: 21px; font-family: inherit; color: #d9f5e3; letter-spacing: 2px;
     background: rgba(14,43,28,0.85); border: 1px solid rgba(29,185,84,0.65); border-radius: 12px;
     cursor: pointer; -webkit-appearance: none; appearance: none;
@@ -168,8 +164,8 @@
     <div id="clock"><span id="hm">--:--</span></div>
     <div id="secondsRow"><span id="seconds">--</span><span id="secondsUnit">秒</span></div>
     <p id="cityName">員林</p>
-    <div id="spotify"><div id="spotifyHolder">Smooth Jazz 2000 · Spotify</div></div>
-    <button id="spotifyBtn" type="button">▶ 播放 Smooth Jazz 2000</button>
+    <div id="spotify"><iframe title="Spotify：Smooth Jazz 2000" src="https://open.spotify.com/embed/playlist/37i9dQZF1DX5MImizrZfZg?utm_source=generator&amp;theme=0" width="100%" height="80" frameborder="0" allowfullscreen="allowfullscreen" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
+    <a id="spotifyBtn" href="spotify:playlist:37i9dQZF1DX5MImizrZfZg">▶ 開啟 Spotify 播放</a>
   </div>
 
   <div id="right">
@@ -506,25 +502,5 @@ loadWeather();
 setTimeout(preloadBgs, 5000); /* 背景圖先載好，之後切換不等待 */
 </script>
 
-<script>
-/* Spotify 播放控制：官方 iFrame API；載入失敗時按鈕改開 Spotify App */
-var spotifyController = null;
-window.onSpotifyIframeApiReady = function (IFrameAPI) {
-  IFrameAPI.createController(document.getElementById("spotifyHolder"),
-    { uri: "spotify:playlist:37i9dQZF1DX5MImizrZfZg", width: "100%", height: "80" },
-    function (controller) {
-      spotifyController = controller;
-      controller.addListener("playback_update", function (e) {
-        var btn = document.getElementById("spotifyBtn");
-        btn.innerHTML = (e && e.data && !e.data.isPaused) ? "❚❚ 暫停" : "▶ 繼續播放";
-      });
-    });
-};
-document.getElementById("spotifyBtn").onclick = function () {
-  if (spotifyController) { spotifyController.togglePlay(); }
-  else { window.location.href = "spotify:playlist:37i9dQZF1DX5MImizrZfZg"; }
-};
-</script>
-<script src="https://open.spotify.com/embed/iframe-api/v1" async="async"></script>
 </body>
 </html>
